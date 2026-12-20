@@ -1,0 +1,3 @@
+pipeline_type,n,latency_mean_min,latency_min_min,latency_max_min,input_tokens_mean,output_tokens_mean,total_tokens_mean
+agentic,20,3.3,2.3,5.2,965,223,1188
+baseline,20,1.1,0.8,1.4,532,133,664
