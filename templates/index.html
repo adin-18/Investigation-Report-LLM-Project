@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Index — Fraud Investigation Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="masthead">
+      <p class="eyebrow">Fraud Investigation Review</p>
+      <h1>Case Index</h1>
+      <p class="sub">{{ cases|length }} case{{ 's' if cases|length != 1 else '' }} with a logged investigation report. Reports shown below were generated ahead of time by the agentic and baseline pipelines.</p>
+    </header>
+
+    <div class="index-toolbar">
+      <input class="search-box" id="searchBox" type="text" placeholder="Filter by transaction ID…" autocomplete="off">
+      <a class="random-link" href="{{ url_for('random_case') }}">Open a random case →</a>
+    </div>
+
+    {% if cases %}
+    <table class="ledger" id="ledgerTable">
+      <thead>
+        <tr>
+          <th>Transaction ID</th>
+          <th>Fraud probability</th>
+          <th>Reports available</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cases %}
+        <tr data-tid="{{ c.transaction_id }}">
+          <td colspan="3" style="padding:0;">
+            <a class="row-link" href="{{ url_for('case_file', transaction_id=c.transaction_id) }}">
+              <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                  <td style="width:30%; padding:13px 16px;"><span class="tid">#{{ c.transaction_id }}</span></td>
+                  <td style="width:35%; padding:13px 16px;">
+                    <div class="prob-bar-wrap">
+                      <div class="prob-bar-track"><div class="prob-bar-fill" style="width:{{ (c.fraud_probability * 100)|round(0, 'floor') }}%;"></div></div>
+                      <span class="prob-num">{{ '%.1f'|format(c.fraud_probability * 100) }}%</span>
+                    </div>
+                  </td>
+                  <td style="width:35%; padding:13px 16px;">
+                    <span class="avail-dot {{ 'on' if c.has_agentic else 'off' }}"></span><span class="avail-label">agentic</span>
+                    &nbsp;&nbsp;
+                    <span class="avail-dot {{ 'on' if c.has_baseline else 'off' }}"></span><span class="avail-label">baseline</span>
+                  </td>
+                </tr>
+              </table>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      No cases logged yet. Run <code>python run_pipeline.py --n 20 --order probability</code> first, then reload this page.
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    const box = document.getElementById('searchBox');
+    box.addEventListener('input', () => {
+      const q = box.value.trim();
+      document.querySelectorAll('#ledgerTable tbody tr').forEach(row => {
+        row.style.display = row.dataset.tid.includes(q) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

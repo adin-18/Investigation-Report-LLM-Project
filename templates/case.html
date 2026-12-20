@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case #{{ case.transaction_id }} — Fraud Investigation Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="{{ url_for('case_index') }}">&larr; Back to case index</a>
+
+    <div class="case-header">
+      <div>
+        <h1>Case #{{ case.transaction_id }}</h1>
+        <p class="case-meta">Investigation review: agentic vs. baseline pipeline</p>
+      </div>
+      <div class="prob-badge">
+        Model fraud probability<br>
+        <strong>{{ '%.2f'|format(case.fraud_probability * 100) }}%</strong>
+      </div>
+    </div>
+
+    <div class="evidence-panel">
+      <h2>Recorded transaction evidence</h2>
+      <div class="evidence-grid">
+        {% for key, val in case.evidence.items() %}
+          {% if val is not none and val != 0 and val != 0.0 %}
+          <div class="ev-field"><span class="ev-key">{{ key }}:</span> <span class="ev-val">{{ val }}</span></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="reports-grid">
+
+      <div class="report-card agentic">
+        {% if case.reports.agentic %}
+          <p class="report-label agentic-label">Agentic Pipeline</p>
+          <p class="report-latency">{{ (case.reports.agentic.latency_ms / 1000)|round(1) }}s · retrieval + investigation + validation</p>
+          <div class="report-body">{{ case.reports.agentic.report_text.split('[Internal QA')[0].strip()|strip_markdown }}</div>
+          {% if '[Internal QA' in case.reports.agentic.report_text %}
+          <div class="internal-qa">[Internal QA]{{ case.reports.agentic.report_text.split('[Internal QA')[1] }}</div>
+          {% endif %}
+        {% else %}
+          <p class="report-label agentic-label">Agentic Pipeline</p>
+          <div class="report-missing">No agentic report logged for this transaction yet.</div>
+        {% endif %}
+      </div>
+
+      <div class="report-card baseline">
+        {% if case.reports.baseline %}
+          <p class="report-label baseline-label">Baseline Pipeline</p>
+          <p class="report-latency">{{ (case.reports.baseline.latency_ms / 1000)|round(1) }}s · single-prompt, no validation step</p>
+          <div class="report-body">{{ case.reports.baseline.report_text.strip()|strip_markdown }}</div>
+        {% else %}
+          <p class="report-label baseline-label">Baseline Pipeline</p>
+          <div class="report-missing">No baseline report logged for this transaction yet.</div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
